@@ -1,24 +1,18 @@
 # codex-imagegen-from-claude
 
-Generate high-quality product mockup and OG images from Claude Code using Codex's built-in `image_gen` tool — authenticated via your ChatGPT subscription, no `OPENAI_API_KEY` required.
+Generate any image from Claude Code using Codex's built-in `image_gen` tool — authenticated via your ChatGPT subscription, no `OPENAI_API_KEY` required.
+
+Works for any image type: product mockups, OG images, social cards, illustrations, banners, screenshots, or anything else `gpt-image-2` can produce.
 
 ---
 
-## The problem this solves
+## The core idea
 
-When you ask an AI agent to "generate an image for my tool", you usually get a generic dark card with four bullet points. The reason is simple: the agent guesses what your product looks like instead of reading the actual code.
+The skill teaches Claude Code to do what Codex does natively: **read the relevant source first, then prompt**. Rather than guessing what your product or content looks like, Claude reads the actual page component, design system, article, or spec — then builds an accurate prompt from real text, real colors, and real UI structure.
 
-This skill teaches Claude Code to do what Codex does natively — **read the source first, then prompt**. The result is an image that shows real UI text, real colors, real feature names, and the tool in action rather than an empty state.
+**Example result** — generated from a simple one-line request after reading the source:
 
-**Before** — generic prompt (no code read):
-
-![generic image](assets/before.png)
-
-**After** — code-informed prompt (read page.tsx first):
-
-![accurate image](assets/after.png)
-
-> Both generated with the exact same one-line request: *"generate an image for the vulnerability scanner tool"*. The difference is entirely in the workflow.
+![example](assets/after.png)
 
 ---
 

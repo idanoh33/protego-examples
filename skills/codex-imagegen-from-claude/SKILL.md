@@ -1,15 +1,15 @@
 ---
 name: codex-imagegen-from-claude
-description: Use when asked to generate an image, OG image, social preview, or visual asset for any article, tool page, or blog post. Triggers on phrases like "generate an image for", "create an image for", "make an image for [article/tool/post]". Do NOT use for code changes, UI edits, or non-image tasks.
+description: Use when asked to generate, create, or make any image, photo, illustration, OG preview, social card, banner, mockup, or visual asset. Works for any project type. Triggers on phrases like "generate an image", "create an image for", "make a visual", "generate a screenshot mockup". Do NOT use for code changes or non-image tasks.
 ---
 
 # Generate Images via Codex from Claude Code
 
-Generate high-quality product mockup and OG images using Codex's built-in `image_gen` tool, invoked directly from Claude Code via `codex exec`.
+Generate any image using Codex's built-in `image_gen` tool (backed by `gpt-image-2`) by running `codex exec --full-auto` from Claude Code. Uses your ChatGPT subscription — no `OPENAI_API_KEY` needed.
 
 ## Why this works
 
-Codex CLI's `image_gen` tool is authenticated via your **ChatGPT subscription** (`~/.codex/auth.json`), not an `OPENAI_API_KEY`. This means:
+Codex CLI's `image_gen` tool calls ChatGPT's internal image endpoint, authenticated via the OAuth token in `~/.codex/auth.json`. This means:
 
 - No API billing — uses your Plus/Pro/Business plan quota
 - Access to `gpt-image-2`, the same model used in ChatGPT
@@ -18,137 +18,91 @@ Codex CLI's `image_gen` tool is authenticated via your **ChatGPT subscription** 
 
 ## Prerequisites
 
-1. **Codex CLI installed**: `npm install -g @openai/codex` (or `brew install codex`)
-2. **Logged in**: `codex login` — creates `~/.codex/auth.json` with your ChatGPT OAuth token
+1. **Codex CLI installed**: `npm install -g @openai/codex`
+2. **Logged in**: `codex login` — creates `~/.codex/auth.json`
 3. **ChatGPT subscription**: Plus, Pro, Business, or Edu (Free plan does not include image generation)
 
 ## Core principle
 
-**Read the source first. Never guess.**
+**Read the relevant source first. Never guess.**
 
-The single biggest quality difference between a good image and a generic one is context. Before writing a prompt, read the relevant source file and extract:
+The quality gap between a generic image and an accurate one is entirely about context. Before writing a prompt, read whatever is relevant: the page component, the design system, the brand guide, the article content. Extract real text, real colors, real UI structure.
 
 | What to extract | Why it matters |
 |---|---|
-| Exact heading and button text | Appears verbatim — no paraphrasing |
-| Real brand color hex values | Use actual values from CSS/Tailwind, not approximations |
-| Real feature/step/check names | Shows the tool accurately, not an approximation |
-| Layout structure | Two-column, tabs, card grid, grade circle, etc. |
-| UI state to show | Mid-use with results is more compelling than an empty state |
+| Exact heading and button text | Appears verbatim in the image |
+| Real brand color hex values | Use actual values, not approximations |
+| Real feature/step/check names | Shows the product accurately |
+| Layout structure | Two-column, tabs, card grid, etc. |
+| UI state to show | Mid-use with results is more compelling than empty state |
 
 ## Workflow
 
-### 1. Read the relevant source file
+### 1. Identify what to read
 
-```
-# For a tool/feature page
-Read app/tools/[tool-name]/page.tsx
-
-# For a blog article
-Read lib/articles.ts  (or your CMS content)
-
-# For a component
-Read components/[component-name].tsx
-```
-
-Extract real text, colors, step names, labels — everything that will appear in the image.
+| Generating | Read |
+|---|---|
+| Product / tool screenshot mockup | The page component (`page.tsx`, `.vue`, etc.) |
+| Blog / article OG image | The article content or CMS entry |
+| Feature illustration | The component or spec doc |
+| Social card / banner | Design tokens, brand guide, or existing copy |
+| Standalone illustration | Ask user for key visual details |
 
 ### 2. Build the prompt
 
-Structure for a 1216x640 OG / social preview image:
+For a product screenshot mockup or OG image (1216x640):
 
 ```
-LEFT PANEL (~38% width, brand color gradient):
-- Logo + site name top left
+LEFT PANEL (~38% width, brand gradient):
+- Logo + site name
 - Large bold headline: "[exact title from source]"
-- Subtext: "[real tagline/subtitle from source]"
+- Subtext: "[real tagline from source]"
 - Relevant icon or badge
 
-RIGHT PANEL (~62% width, white/light background):
-- Browser chrome bar (3 dots + title)
-- [Real UI: input fields, buttons, toggles — from actual source]
-- [Real output: step names, result cards, severity labels — from actual source]
-- [Real data: grade, score, counts — realistic values]
+RIGHT PANEL (~62% width, light background):
+- [Real UI: exact button labels, input placeholders]
+- [Real output: step names, result cards, labels from source]
+- [Real data: realistic values]
 
-Style: clean SaaS product screenshot mockup, professional, sharp.
+Style: clean product mockup, professional, sharp.
 Size: 1216x640
 ```
 
+For other types (illustration, banner, social post) — describe subject, style, composition, colors, and verbatim text.
+
 Rules:
-- Use exact text from the source — no paraphrasing
-- Show the tool **in action** (mid-scan, results visible) — not an empty state
-- A grade "B" with findings is more interesting than a perfect "A+"
+- Use exact text from source — no paraphrasing
+- Show things **in action** — not empty states
+- Size defaults to 1216x640 unless specified otherwise
 
 ### 3. Generate via `codex exec`
 
 ```bash
 codex exec --full-auto -C /path/to/your/project \
-  'Use $imagegen to generate a 1216x640 [your full prompt]. Save as public/[filename].png'
+  'Use $imagegen to generate a 1216x640 [your full prompt]. Save as [output/filename.png]'
 ```
 
-`--full-auto` runs without confirmation prompts. Codex will:
-1. Call `image_gen` with your prompt (generates at ~1729x910 natively)
-2. Find the PNG in `~/.codex/generated_images/`
-3. Copy it to the path you specified
-4. Resize to exact dimensions using `sips` (macOS) or `convert` (Linux)
-
-### 4. Verify the result
-
-After generation, read the saved PNG to confirm the image matches expectations before using it:
-
-```
-Read public/[filename].png
-```
-
-If it's off, iterate with a single targeted change — don't rewrite the whole prompt.
-
-## Example
-
-Generating an OG image for a web security scanner tool, after reading the page source:
-
+For standalone images with no project directory:
 ```bash
-codex exec --full-auto -C /path/to/project \
-'Use $imagegen to generate a 1216x640 social media OG image for a free website vulnerability scanner tool.
-
-LEFT PANEL (dark navy-to-blue gradient, ~38% width):
-- Logo + "YourSite.com" top left in white
-- Large bold white headline: "Website Vulnerability Scanner"
-- Subtext: "Headers · SSL · Cookies · DNS · WAF" in light blue
-- "Free · No login required" badge with green dot
-
-RIGHT PANEL (white background, ~62% width):
-- Browser chrome: 3 colored dots + "Security Scanner" title bar
-- URL input: "https://example.com" with blue "Scan Now" button
-- Scan progress steps with green checkmarks:
-  ✓ Connecting to server
-  ✓ Analyzing 9 security headers
-  ✓ Checking SSL/TLS & HTTP redirect
-  ✓ Detecting WAF/CDN & security.txt
-  ● Generating security report (blue pulsing)
-- Result card: grade circle "B" in lime-green, "Score: 74/100"
-- Finding rows: red "CRITICAL · Missing Content-Security-Policy", orange "HIGH · Deprecated TLS 1.1"
-
-Style: clean SaaS product screenshot mockup, professional, sharp.
-Save as public/scanner-og.png'
+codex exec --full-auto --skip-git-repo-check \
+  'Use $imagegen to generate [prompt]. Save as ~/Desktop/[filename.png]'
 ```
 
-## File naming
+Codex generates at native resolution (~1729x910), copies to your path, and resizes with `sips` (macOS) or `convert` (Linux).
 
-| Asset type | Pattern |
-|---|---|
-| Tool OG image | `public/[tool-slug]-og.png` |
-| Article OG image | `public/articles/[slug]-og.png` |
-| Social post | `public/social/[slug]-social.png` |
+### 4. Verify
+
+Read the saved PNG to confirm it looks right. If off, make one targeted change — don't rewrite the whole prompt.
 
 ## Common mistakes
 
 | Mistake | Fix |
 |---|---|
-| Prompt before reading source | Always read first — real names, real colors, real layout |
-| Inventing UI elements | Pull step names, labels, and categories directly from the code |
-| Showing empty state | Show the tool in action with realistic results |
+| Prompting without reading source | Read first — real text/colors/layout beats guesswork |
+| Inventing UI elements | Extract from code or ask the user |
+| Showing empty/idle state | Show the thing in use — mid-scan, results visible |
 | Skipping verification | Always `Read` the PNG after generation |
-| Using `OPENAI_API_KEY` | Not needed — Codex uses `~/.codex/auth.json` (ChatGPT subscription) |
+| Using `OPENAI_API_KEY` | Not needed — Codex uses `~/.codex/auth.json` |
 
 ## Related
 
