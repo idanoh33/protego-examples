@@ -24,14 +24,9 @@ Reusable skills for AI coding agents (Claude Code, Codex, Gemini CLI, and others
 
 ### Installing a skill
 
-Copy the skill directory into your agent's skills folder:
-
 ```bash
-# Claude Code
-cp -r skills/codex-imagegen-from-claude/ ~/.claude/skills/
-
-# Codex
-cp -r skills/codex-imagegen-from-claude/ ~/.codex/skills/
+# npx (auto-detects Claude Code, Codex, and other agents)
+npx https://raw.githubusercontent.com/idanoh33/protego-examples/master/skills/codex-imagegen-from-claude/install.js
 ```
 
 ---

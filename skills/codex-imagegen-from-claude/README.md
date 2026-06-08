@@ -10,15 +10,15 @@ When you ask an AI agent to "generate an image for my tool", you usually get a g
 
 This skill teaches Claude Code to do what Codex does natively — **read the source first, then prompt**. The result is an image that shows real UI text, real colors, real feature names, and the tool in action rather than an empty state.
 
-**Before (guessed prompt):**
+**Before** — generic prompt (no code read):
 
-![generic image](https://raw.githubusercontent.com/idanoh33/protego-examples/master/skills/codex-imagegen-from-claude/assets/before.png)
+![generic image](assets/before.png)
 
-**After (code-informed prompt):**
+**After** — code-informed prompt (read page.tsx first):
 
-![accurate image](https://raw.githubusercontent.com/idanoh33/protego-examples/master/skills/codex-imagegen-from-claude/assets/after.png)
+![accurate image](assets/after.png)
 
-> Both images generated with the same one-line request: *"generate an image for the vulnerability scanner tool"*. The difference is entirely in the workflow.
+> Both generated with the exact same one-line request: *"generate an image for the vulnerability scanner tool"*. The difference is entirely in the workflow.
 
 ---
 
@@ -77,14 +77,25 @@ This opens a browser, authenticates with your OpenAI/ChatGPT account, and writes
 
 ## Install the skill
 
-Copy the skill directory into Claude Code's skills folder:
+### Option 1 — npx (recommended)
+
+```bash
+npx https://raw.githubusercontent.com/idanoh33/protego-examples/master/skills/codex-imagegen-from-claude/install.js
+```
+
+The installer automatically detects which agent skill directories exist on your machine (`~/.claude/skills/`, `~/.codex/skills/`, `~/.agents/skills/`) and installs into all of them.
+
+### Option 2 — manual
 
 ```bash
 # Clone this repo
 git clone https://github.com/idanoh33/protego-examples.git
 
-# Install the skill
+# Install for Claude Code
 cp -r protego-examples/skills/codex-imagegen-from-claude/ ~/.claude/skills/
+
+# Install for Codex (optional)
+cp -r protego-examples/skills/codex-imagegen-from-claude/ ~/.codex/skills/
 ```
 
 Claude Code discovers skills automatically at startup — no configuration needed.
