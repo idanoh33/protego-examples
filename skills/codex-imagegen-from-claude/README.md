@@ -183,6 +183,16 @@ This skill builds on the official [imagegen skill](https://github.com/openai/cod
 
 ---
 
+## Validate this skill
+
+Before installing any agent skill, it is worth checking it for safety issues. You can scan this skill (or any other) at:
+
+**[protego.me/tools/skill-validator](https://protego.me/tools/skill-validator)**
+
+The tool checks for prompt injection, jailbreak patterns, malicious scripts, hardcoded secrets, and agentskills.io spec compliance. Free, no login needed.
+
+---
+
 ## About
 
 Published by [Protego](https://protego.me) — a cybersecurity blog covering cloud security, zero trust, and AI threat modeling.
